@@ -30,3 +30,8 @@ A log of my contributions to upstream open-source software libraries.
   - **Issue:** [scipy/scipy#26854](https://github.com/scipy/scipy/issues/26854) | **PR:** [#26868](https://github.com/scipy/scipy/pull/26868)
   - **Status:** In Review 🚀 (Passing all CI checks)
   - **Summary:** Factored out an extrema scaling factor ($c = \max$ for $p>0$, $c = \min$ for $p<0$) along the reduction axis to guarantee intermediate powers stay in $[0, 1]$ and never overflow or underflow.
+
+- **[OSS-006: PreliZ — Add Covariance and Precision Sliders to `MvNormal.plot_interactive`](./preliz/OSS-006-mvnormal-interactive-sliders.md)**
+  - **Issue:** [arviz-devs/preliz#621](https://github.com/arviz-devs/preliz/issues/621) | **PR:** [#742](https://github.com/arviz-devs/preliz/pull/742)
+  - **Status:** Draft PR 🛠️ (Prototype awaiting API confirmation on #621)
+  - **Summary:** Added positive-definite covariance/precision slider controls (marginal $\sigma$ + bounded $\rho$ in 2D; lower-triangular Cholesky factors for $k > 2$) while preserving the initial `cov` vs `tau` parameterization.
