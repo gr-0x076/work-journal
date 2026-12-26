@@ -1,63 +1,61 @@
-# Competition ML-002: Kaggle Cassava Leaf Disease Classification (V1 Baseline)
+# Competition ML-002: Kaggle Cassava Leaf Disease Classification (V1 → V2)
 
-- **Source Code:** [`applied-ml/competitions/cassava-leaf-disease/`](./competitions/cassava-leaf-disease/)
-- **Platform:** [Kaggle Cassava Leaf Disease Classification](https://www.kaggle.com/competitions/cassava-leaf-disease-classification) *(Code Competition)*
-- **Validation Metric:** Multi-Class Classification Accuracy (5 classes)
-- **Local Held-Out Test Accuracy:** **`73.33%`** (`2354 / 3210` samples, from `models/checkpoints/best_model.pth`)
-- **Kaggle Public/Private LB (V1):** **`0.56`** *(see Section 3 — two root causes identified, including a stale checkpoint upload)*
-- **Status:** **V1 End-to-End Pipeline Shipped ✅** *(V2 `ConvNeXt` + RTX 4080 upgrade queued)*
-
----
-
-## 1. Objective & Architecture
-
-Classify smartphone images of cassava leaves into 5 categories:
-- `0`: Cassava Bacterial Blight (CBB)
-- `1`: Cassava Brown Streak Disease (CBSD)
-- `2`: Cassava Green Mottle (CGM)
-- `3`: Cassava Mosaic Disease (CMD) *(dominant majority class, ~61.5%)*
-- `4`: Healthy
-
-This was built end-to-end from scratch in pure PyTorch as a modular vision project:
-- [`src/data.py`](./competitions/cassava-leaf-disease/src/data.py) — Stratified 70 / 15 / 15 train/val/test split + `DataLoader` factory (`batch_size=32`, `random_state=42`).
-- [`src/dataset.py`](./competitions/cassava-leaf-disease/src/dataset.py) — Custom `CassavaDataset` + `Resize(224, 224)`, `RandomHorizontalFlip`, ImageNet normalization.
-- [`src/model.py`](./competitions/cassava-leaf-disease/src/model.py) — Pretrained `resnet18` backbone with classification head replaced by `nn.Linear(in_features, 5)`.
-- [`src/train.py`](./competitions/cassava-leaf-disease/src/train.py) — 10-epoch training loop (`Adam`, `lr=1e-3`, inverse-frequency class-weighted `CrossEntropyLoss`), saving best validation-accuracy checkpoint to `models/checkpoints/best_model.pth`.
-- [`src/evaluate.py`](./competitions/cassava-leaf-disease/src/evaluate.py) — Held-out test evaluation, per-class recall, and confusion matrix generation (`reports/figures/confusion_matrix.png`).
-- [`src/predict.py`](./competitions/cassava-leaf-disease/src/predict.py) — Standalone inference script generating `submission.csv` (submitted via an offline Kaggle GPU notebook because Cassava is a Code Competition).
-- [`notebooks/01_eda.ipynb`](./competitions/cassava-leaf-disease/notebooks/01_eda.ipynb) — Initial exploratory image & label inspection.
+- **Source Code:** [`applied-ml/competitions/cassava-leaf-disease/src/`](./competitions/cassava-leaf-disease/src/)
+- **Platform:** [Kaggle Cassava Leaf Disease Classification](https://www.kaggle.com/competitions/cassava-leaf-disease-classification) *(Code Competition, 21,397 training images, 5 classes)*
+- **Evaluation Metric:** Multi-Class Classification Accuracy *(61.5% majority class CMD)*
+- **Best Verified Held-Out Test Accuracy (V2, identical 15% split `n=3,210`):** **`89.50%`** (`0.8034` Macro-F1, `ConvNeXt-Tiny` @ `384×384`, 4× Flip TTA)
+- **Status:** **V2 Trained & Submission-Ready ✅** *(ready to upload `convnext_tiny_s384_split70_stage2_best.pth` to Kaggle)*
 
 ---
 
-## 2. Local Held-Out Test Results (`models/checkpoints/best_model.pth`)
+## 1. End-to-End Progression (Apples-to-Apples 70 / 15 / 15 Stratified Split, `seed=42`)
 
-Computed on the 15% stratified test split (`3,210` images) from [`confusion_matrix.png`](./competitions/cassava-leaf-disease/reports/figures/confusion_matrix.png):
+| Iteration | Architecture & Recipe | Resolution | Loss Function | Val Acc | Test Acc (`n=3,210`) | Test Macro-F1 | Kaggle LB |
+| :--- | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
+| **V1 (stale root ckpt)** | `ResNet18`, `Adam(1e-3)`, HFlip only *(SHA `af4e1415...`)* | `224×224` | Weighted CE | — | `58.13%` | — | `0.56` |
+| **V1 (best local ckpt)** | `ResNet18`, `Adam(1e-3)`, HFlip only *(SHA `0d5bc296...`)* | `224×224` | Weighted CE | — | `73.33%` | `0.6176` | — |
+| **V2 Stage 1 (single)** | `ConvNeXt-Tiny`, `AdamW(2e-4)`, warmup + cosine, `bf16` | `256×256` | `CE(label_smooth=0.1)` | `88.69%` | `88.88%` | — | — |
+| **V2 Stage 1 (+4× TTA)** | Same + 4-view flip TTA | `256×256` | `CE(label_smooth=0.1)` | `88.82%` | `89.07%` | `0.7979` | — |
+| **V2 Stage 2 (single)** | Progressive resize from Stage 1, `AdamW(4e-5)`, `bf16` | `384×384` | `CE(label_smooth=0.1)` | **`89.50%`** | `88.94%` | — | — |
+| **V2 Stage 2 (+4× TTA)** | **Winning checkpoint** *(SHA `2798a45a...`, 106.2 MB)* | **`384×384`** | **`CE(label_smooth=0.1)`** | **`89.47%`** | **`89.50%`** | **`0.8034`** | *Pending* |
 
-| Class | True Count | Correct | Recall | Predicted Count | Key Error Pattern |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **0: CBB** | 163 | 121 | 74.2% | 320 | Over-predicted ~2× (precision 37.8%) |
-| **1: CBSD** | 329 | 175 | 53.2% | 256 | Confused with CBB (54) & Healthy (54) |
-| **2: CGM** | 358 | 247 | 69.0% | 534 | 219 CMD leaves misclassified as CGM |
-| **3: CMD** | 1,974 | 1,571 | 79.6% | 1,636 | Under-predicted relative to prior (precision 96.0%) |
-| **4: Healthy** | 386 | 240 | 62.2% | 464 | Confused with CBB (76) |
-| **Overall** | **3,210** | **2,354** | **73.33%** | **3,210** | Weighted CE loss skewed decision boundaries |
+*(Total net gain: **`+16.17` percentage points accuracy / `+0.1858` Macro-F1** over V1's best local checkpoint, and **`+31.37` percentage points** over the stale checkpoint that produced LB `0.56`.)*
 
-![Test Confusion Matrix](./competitions/cassava-leaf-disease/reports/figures/confusion_matrix.png)
-
-*(Model weight binaries `.pth`, raw dataset images, and the 1-row dummy local `submission.csv` are excluded from version control.)*
+![V1 vs V2 Training Curve](./competitions/cassava-leaf-disease/reports/figures/v2_training_curve.png)
 
 ---
 
-## 3. Root-Cause Diagnosis (Why V1 Scored `0.56` LB vs `73.33%` Local)
+## 2. What Changed & Why (Engineering Decisions)
 
-1. **Stale Checkpoint Uploaded to Kaggle:** Two distinct `best_model.pth` files existed locally (`best_model.pth` at root, SHA-256 `af4e1415...`, vs `models/checkpoints/best_model.pth`, SHA-256 `0d5bc296...`). Kaggle inference ran on the older root checkpoint rather than the newer checkpoint evaluated at `73.33%`.
-2. **Loss / Metric Mismatch:** `src/train.py` used inverse-frequency `class_weights` in `nn.CrossEntropyLoss(weight=class_weights)`, heavily up-weighting rare classes while the competition scores **unweighted Accuracy**. The confusion matrix confirms the exact symptom: `CBB` precision collapsed to `37.8%` while majority class `CMD` (`96.0%` precision) was under-predicted.
-3. **Training Recipe Limits (CPU V1):** `resnet18` @ `224x224` with only `RandomHorizontalFlip`, `Adam(lr=1e-3)` applied uniformly to pretrained backbone layers, trained for 10 epochs on CPU (`torch==2.15.0+cpu`).
+1. **Fixed Stale Checkpoint Bug:** Two different `best_model.pth` files existed locally. Auditing SHA-256 hashes and evaluating both on the held-out test set proved the root file scored `58.13%` (matching the `0.56` LB), while `models/checkpoints/best_model.pth` scored `73.33%`.
+2. **Aligned Loss to Metric & Noisy Labels:** Removed inverse-frequency `class_weights` (which skewed decision boundaries away from true priors and crushed Accuracy) and switched to `CrossEntropyLoss(label_smoothing=0.1)` to handle Cassava's crowdsourced label noise.
+3. **Upgraded Backbone (`ResNet18` → `ConvNeXt-Tiny`):** Modern depthwise-conv architecture pretrained on ImageNet-1K (`torchvision`, zero extra offline dependencies on Kaggle).
+4. **Progressive Resizing (`256×256` 6 ep → `384×384` 3 ep) in `bf16` AMP:** Fast coarse feature adaptation at `256px` (~156 s/ep on RTX 3050 6GB), followed by fine-grained lesion refinement at `384px` (~337 s/ep).
+5. **Domain-Specific Augmentations:** `RandomResizedCrop`, horizontal **and** vertical flips (leaves have no canonical orientation), `ColorJitter` (field sunlight/shadow shifts), and `RandomErasing` (occlusion robustness).
+6. **Optimization Discipline:** `AdamW` with weight decay excluded on biases/normalization layers, 1-epoch linear warmup + Cosine Annealing, and gradient clipping (`1.0`).
+7. **4× Flip Test-Time Augmentation (TTA):** Averages softmax probabilities across original, H-flip, V-flip, and HV-flip views (`+0.56%` on Stage 2 test set!).
 
 ---
 
-## 4. Planned V2 Upgrades (Phase 3 — RTX 4080 `bf16`)
-- Upload the correct checkpoint (`models/checkpoints/best_model.pth`) as baseline sanity check.
-- Replace weighted CE with standard `CrossEntropyLoss(label_smoothing=0.1)` (aligned with Accuracy + noisy crowdsourced labels).
-- Upgrade backbone to `convnext_base` / `eva02` at `384x384`+ with Albumentations (`RandomResizedCrop`, `Flip`, `ColorJitter`, `CoarseDropout`, Mixup/CutMix).
-- Use `AdamW`, discriminative LR / Cosine Annealing, `bf16` AMP, and 5-fold CV + Test-Time Augmentation (TTA).
+## 3. Per-Class Precision & Recall (V1 Best vs V2 Stage 2 + 4× TTA)
+
+| Class | Support | V1 Precision / Recall | V2 Precision / Recall | Key Shift |
+| :--- | :---: | :---: | :---: | :--- |
+| **0: CBB** | 163 | `37.8%` / `74.2%` | **`65.4%` / `63.8%`** | `+27.6%` precision (stopped 2× over-prediction) |
+| **1: CBSD** | 329 | `68.4%` / `53.2%` | **`83.1%` / `80.9%`** | **`+27.7%` recall** |
+| **2: CGM** | 358 | `46.3%` / `69.0%` | **`83.6%` / `82.4%`** | **`+37.3%` precision** |
+| **3: CMD** | 1,974 | `96.0%` / `79.6%` | **`95.9%` / `97.3%`** | **`+17.7%` recall** |
+| **4: Healthy** | 386 | `51.7%` / `62.2%` | **`76.6%` / `74.6%`** | **`+24.9%` precision** |
+
+![V2 Test Confusion Matrix](./competitions/cassava-leaf-disease/reports/figures/v2_confusion_matrix.png)
+
+*(Training metrics JSONs saved in [`reports/metrics/`](./competitions/cassava-leaf-disease/reports/metrics/). Model `.pth` binaries and raw images are excluded from git.)*
+
+---
+
+## 4. Files
+* **V1 (Original baseline):** `src/data.py`, `src/dataset.py`, `src/model.py`, `src/train.py`, `src/evaluate.py`, `src/predict.py`, `reports/figures/confusion_matrix.png`
+* **V2 (Upgraded GPU pipeline):** [`src/train_v2.py`](./competitions/cassava-leaf-disease/src/train_v2.py), [`src/evaluate_v2.py`](./competitions/cassava-leaf-disease/src/evaluate_v2.py), [`src/kaggle_inference_v2.py`](./competitions/cassava-leaf-disease/src/kaggle_inference_v2.py)
+
+## 5. Next Upside (If Revisiting for Silver/Gold Territory)
+* Train a diverse 2nd backbone (**`efficientnet_v2_s`** @ `384px`, already cached locally or on RTX 4080 16GB) + **5-fold CV** + **MixUp/CutMix** to push into **`90.5%+`**.

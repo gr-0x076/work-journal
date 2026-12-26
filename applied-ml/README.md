@@ -13,13 +13,13 @@ applied-ml/
 ├── competitions/
 │   ├── spaceship-titanic/
 │   │   └── my_pipeline.py                # Leak-free ColumnTransformer & Stratified CV (0.8179)
-│   └── cassava-leaf-disease/             # Modular PyTorch ResNet18 CV pipeline (73.33% local test)
+│   └── cassava-leaf-disease/             # PyTorch ResNet18 V1 → ConvNeXt-Tiny V2 (89.50% test)
 │       ├── src/
 │       ├── notebooks/
-│       └── reports/figures/
+│       └── reports/
 ├── DRL-001-linear-regression.md          # Technical notes & verification benchmarks
 ├── ML-001-spaceship-titanic.md           # Domain feature engineering & CV logs
-└── ML-002-cassava-leaf-disease.md        # End-to-end PyTorch vision pipeline & V1 post-mortem
+└── ML-002-cassava-leaf-disease.md        # V1 → V2 PyTorch vision pipeline & ablation report
 ```
 
 ---

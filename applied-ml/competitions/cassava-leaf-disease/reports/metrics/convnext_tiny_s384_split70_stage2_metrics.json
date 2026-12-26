@@ -1,0 +1,83 @@
+{
+  "run_name": "convnext_tiny_s384_split70_stage2",
+  "arch": "convnext_tiny",
+  "img_size": 384,
+  "epochs": 3,
+  "batch_size": 16,
+  "grad_accum": 2,
+  "lr": 4e-05,
+  "weight_decay": 0.02,
+  "label_smoothing": 0.1,
+  "fold": -1,
+  "best_epoch": 3,
+  "best_val_acc": 0.89502,
+  "val_acc_tta4": 0.8947,
+  "val_macro_f1_tta4": 0.80483,
+  "checkpoint": "models/v2/convnext_tiny_s384_split70_stage2_best.pth",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5698,
+      "val_acc": 0.88972,
+      "val_macro_f1": 0.79221,
+      "lr": 3.4435028842544406e-05,
+      "seconds": 365.5
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.5507,
+      "val_acc": 0.89034,
+      "val_macro_f1": 0.79846,
+      "lr": 1.3729014785063295e-05,
+      "seconds": 337.6
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5314,
+      "val_acc": 0.89502,
+      "val_macro_f1": 0.8059,
+      "lr": 2.0000000000000003e-06,
+      "seconds": 337.2
+    }
+  ],
+  "test_acc_raw": 0.88941,
+  "test_acc_tta4": 0.89502,
+  "test_macro_f1_tta4": 0.80344,
+  "confusion_matrix_tta4": [
+    [
+      104,
+      17,
+      2,
+      5,
+      35
+    ],
+    [
+      10,
+      266,
+      10,
+      15,
+      28
+    ],
+    [
+      5,
+      5,
+      295,
+      37,
+      16
+    ],
+    [
+      4,
+      12,
+      29,
+      1920,
+      9
+    ],
+    [
+      36,
+      20,
+      17,
+      25,
+      288
+    ]
+  ]
+}
