@@ -27,6 +27,7 @@ From-scratch numerical implementations, leak-free validation pipelines, and comp
 | :--- | :--- | :--- | :---: | :---: |
 | **DRL-001** | First Principles | Linear Regression: Moore-Penrose Normal Equations & Vectorized Batch GD | **Passed** ✅ (Matches Sklearn within $10^{-4}$) | [Notes](./applied-ml/DRL-001-linear-regression.md) · [Code](./applied-ml/drills/drill_01_linear_regression.py) |
 | **ML-001** | Competitive ML | [Spaceship Titanic](https://www.kaggle.com/c/spaceship-titanic): 10-model GBDT benchmark, transductive groups, luxury ratios | **Local CV: 0.8179** (5-Fold Stratified, CatBoost) | [Notes](./applied-ml/ML-001-spaceship-titanic.md) · [Code](./applied-ml/competitions/spaceship-titanic/my_pipeline.py) |
+| **ML-002** | Computer Vision | [Cassava Leaf Disease](https://www.kaggle.com/competitions/cassava-leaf-disease-classification): Modular PyTorch `ResNet18` pipeline & Kaggle Code inference | **Local Test: 73.33%** · LB V1: `0.56` *(stale ckpt)* | [Notes](./applied-ml/ML-002-cassava-leaf-disease.md) · [Code](./applied-ml/competitions/cassava-leaf-disease/src/) |
 
 ---
 

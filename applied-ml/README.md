@@ -11,10 +11,15 @@ applied-ml/
 ├── drills/
 │   └── drill_01_linear_regression.py     # Pure NumPy Normal Equations & Vectorized GD
 ├── competitions/
-│   └── spaceship-titanic/
-│       └── my_pipeline.py                # Leak-free ColumnTransformer & Stratified CV (0.8011)
+│   ├── spaceship-titanic/
+│   │   └── my_pipeline.py                # Leak-free ColumnTransformer & Stratified CV (0.8179)
+│   └── cassava-leaf-disease/             # Modular PyTorch ResNet18 CV pipeline (73.33% local test)
+│       ├── src/
+│       ├── notebooks/
+│       └── reports/figures/
 ├── DRL-001-linear-regression.md          # Technical notes & verification benchmarks
-└── ML-001-spaceship-titanic.md           # Domain feature engineering & CV logs
+├── ML-001-spaceship-titanic.md           # Domain feature engineering & CV logs
+└── ML-002-cassava-leaf-disease.md        # End-to-end PyTorch vision pipeline & V1 post-mortem
 ```
 
 ---
