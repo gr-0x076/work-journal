@@ -1,6 +1,7 @@
 # Competition ML-002: Kaggle Cassava Leaf Disease Classification (V1 → V2)
 
-- **Source Code:** [`applied-ml/competitions/cassava-leaf-disease/src/`](./competitions/cassava-leaf-disease/src/)
+- **Standalone Repo:** [`gr-0x076/cassava-leaf-disease`](https://github.com/gr-0x076/cassava-leaf-disease)
+- **Source Code (Mirror):** [`applied-ml/competitions/cassava-leaf-disease/src/`](./competitions/cassava-leaf-disease/src/)
 - **Platform:** [Kaggle Cassava Leaf Disease Classification](https://www.kaggle.com/competitions/cassava-leaf-disease-classification) *(Code Competition, 21,397 training images, 5 classes)*
 - **Evaluation Metric:** Multi-Class Classification Accuracy *(61.5% majority class CMD)*
 - **Best Verified Held-Out Test Accuracy (V2, identical 15% split `n=3,210`):** **`89.50%`** (`0.8034` Macro-F1, `ConvNeXt-Tiny` @ `384×384`, 4× Flip TTA)
