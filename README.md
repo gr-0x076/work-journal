@@ -16,6 +16,7 @@ Detailed records of upstream bug fixes, numerical investigations, and code revie
 | **OSS-004** | [`mwaskom/seaborn`](https://github.com/mwaskom/seaborn) | `_base`: Fix phantom points on duplicate indices with missing data | **In Review** 🚀 ([#4040](https://github.com/mwaskom/seaborn/pull/4040)) | [Notes](./open-source/seaborn/OSS-004-duplicate-index-nan.md) |
 | **OSS-005** | [`scipy/scipy`](https://github.com/scipy/scipy) | `stats`: Prevent overflow/underflow in `stats.pmean` | **In Review** 🚀 ([#26868](https://github.com/scipy/scipy/pull/26868)) | [Notes](./open-source/scipy/OSS-005-pmean-overflow.md) |
 | **OSS-006** | [`arviz-devs/preliz`](https://github.com/arviz-devs/preliz) | `distributions`: PD-preserving `cov`/`tau` sliders in `MvNormal.plot_interactive` | **Draft PR** 🛠️ ([#742](https://github.com/arviz-devs/preliz/pull/742)) | [Notes](./open-source/preliz/OSS-006-mvnormal-interactive-sliders.md) |
+| **OSS-007** | [`arviz-devs/preliz`](https://github.com/arviz-devs/preliz) | `matching`: Standardized moments, excess kurtosis & `z_vals` zero-variance review | **Reviewed** 💬 ([#747](https://github.com/arviz-devs/preliz/pull/747)) | [Notes](./open-source/preliz/OSS-007-match-moments-kurtosis-review.md) |
 
 ---
 

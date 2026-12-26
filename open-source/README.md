@@ -35,3 +35,8 @@ A log of my contributions to upstream open-source software libraries.
   - **Issue:** [arviz-devs/preliz#621](https://github.com/arviz-devs/preliz/issues/621) | **PR:** [#742](https://github.com/arviz-devs/preliz/pull/742)
   - **Status:** Draft PR 🛠️ (Prototype awaiting API confirmation on #621)
   - **Summary:** Added positive-definite covariance/precision slider controls (marginal $\sigma$ + bounded $\rho$ in 2D; lower-triangular Cholesky factors for $k > 2$) while preserving the initial `cov` vs `tau` parameterization.
+
+- **[OSS-007: PreliZ — Moments, Excess Kurtosis & PR #747 Review](./preliz/OSS-007-match-moments-kurtosis-review.md)**
+  - **Issue:** [arviz-devs/preliz#746](https://github.com/arviz-devs/preliz/issues/746) | **Review:** [PR #747](https://github.com/arviz-devs/preliz/pull/747)
+  - **Status:** Reviewed 💬 (Verified kurtosis/ordering fix; flagged eager `z_vals` `std == 0` division warning)
+  - **Summary:** Documented central/standardized moments ($\beta_2$ vs. Fisher excess kurtosis $\gamma_2 = \mathbb{E}[Z^4] - 3$) and verified PR #747 locally, catching an unconditional `(from_dist - mean) / std` warning for zero-variance inputs when only `"m"` is requested.
