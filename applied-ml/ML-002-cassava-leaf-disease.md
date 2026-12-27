@@ -4,8 +4,9 @@
 - **Source Code (Mirror):** [`applied-ml/competitions/cassava-leaf-disease/src/`](./competitions/cassava-leaf-disease/src/)
 - **Platform:** [Kaggle Cassava Leaf Disease Classification](https://www.kaggle.com/competitions/cassava-leaf-disease-classification) *(Code Competition, 21,397 training images, 5 classes)*
 - **Evaluation Metric:** Multi-Class Classification Accuracy *(61.5% majority class CMD)*
-- **Best Verified Held-Out Test Accuracy (V2, identical 15% split `n=3,210`):** **`89.50%`** (`0.8034` Macro-F1, `ConvNeXt-Tiny` @ `384×384`, 4× Flip TTA)
-- **Status:** **V2 Trained & Submission-Ready ✅** *(ready to upload `convnext_tiny_s384_split70_stage2_best.pth` to Kaggle)*
+- **Best Verified Held-Out Test Accuracy (V2, identical 15% split `n=3,210`):** **`89.50%`** (`0.8034` Macro-F1 with 4× Flip TTA; **`88.94%`** single-view)
+- **Kaggle Official Scores (V2 single-view, CPU):** **Private LB: `0.8875`** · **Public LB: `0.8855`** *(up **`+0.3275`** from V1 `0.56` LB)*
+- **Status:** **Submitted & Verified on Kaggle ✅** *(4× TTA GPU rerun optional follow-up)*
 
 ---
 
@@ -17,10 +18,10 @@
 | **V1 (best local ckpt)** | `ResNet18`, `Adam(1e-3)`, HFlip only *(SHA `0d5bc296...`)* | `224×224` | Weighted CE | — | `73.33%` | `0.6176` | — |
 | **V2 Stage 1 (single)** | `ConvNeXt-Tiny`, `AdamW(2e-4)`, warmup + cosine, `bf16` | `256×256` | `CE(label_smooth=0.1)` | `88.69%` | `88.88%` | — | — |
 | **V2 Stage 1 (+4× TTA)** | Same + 4-view flip TTA | `256×256` | `CE(label_smooth=0.1)` | `88.82%` | `89.07%` | `0.7979` | — |
-| **V2 Stage 2 (single)** | Progressive resize from Stage 1, `AdamW(4e-5)`, `bf16` | `384×384` | `CE(label_smooth=0.1)` | **`89.50%`** | `88.94%` | — | — |
-| **V2 Stage 2 (+4× TTA)** | **Winning checkpoint** *(SHA `2798a45a...`, 106.2 MB)* | **`384×384`** | **`CE(label_smooth=0.1)`** | **`89.47%`** | **`89.50%`** | **`0.8034`** | *Pending* |
+| **V2 Stage 2 (single)** | Progressive resize from Stage 1, `AdamW(4e-5)`, `bf16` *(submitted on CPU)* | `384×384` | `CE(label_smooth=0.1)` | **`89.50%`** | `88.94%` | — | **`0.8855` Pub / `0.8875` Priv** ✅ |
+| **V2 Stage 2 (+4× TTA)** | **Winning checkpoint** *(SHA `2798a45a...`, 106.2 MB)* | **`384×384`** | **`CE(label_smooth=0.1)`** | **`89.47%`** | **`89.50%`** | **`0.8034`** | *Local GPU only* |
 
-*(Total net gain: **`+16.17` percentage points accuracy / `+0.1858` Macro-F1** over V1's best local checkpoint, and **`+31.37` percentage points** over the stale checkpoint that produced LB `0.56`.)*
+*(Total net gain: **`+16.17` percentage points local accuracy / `+0.1858` Macro-F1** over V1's best local checkpoint, **`+31.37` percentage points** local over the stale V1 checkpoint, and **`+0.3275` on Kaggle's hidden Private LB**: `0.56` → **`0.8875`**.)*
 
 ![V1 vs V2 Training Curve](./competitions/cassava-leaf-disease/reports/figures/v2_training_curve.png)
 
