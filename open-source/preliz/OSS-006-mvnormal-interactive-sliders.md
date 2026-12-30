@@ -5,8 +5,8 @@
 - **Category:** Open Source
 - **Repository:** [`arviz-devs/preliz`](https://github.com/arviz-devs/preliz)
 - **Issue:** [#621](https://github.com/arviz-devs/preliz/issues/621)
-- **Pull Request:** [#742](https://github.com/arviz-devs/preliz/pull/742) (Draft `[WIP]`)
-- **Status:** Draft PR 🛠️ (Prototype awaiting API feedback on [#621](https://github.com/arviz-devs/preliz/issues/621#issuecomment-7785672372))
+- **Pull Request:** [#742](https://github.com/arviz-devs/preliz/pull/742) (Closed Draft `[WIP]`)
+- **Status:** Closed (Unmerged Draft WIP; closed Dec 26, 2026)
 
 ---
 
@@ -52,7 +52,7 @@ In `preliz/distributions/continuous_multivariate.py` (`MvNormal.plot_interactive
 - Builds `sigma-1`, `sigma-2`, and bounded `rho` (`[-0.99, 0.99]`) for `dim == 2`, or lower-triangular `chol-{row+1}-{column+1}` sliders for `dim > 2`.
 - Reconstructs only the active `param_name` (`"cov"` or `"tau"`) before calling `self.__init__(**params)`.
 
-An open design question was posted on [#621](https://github.com/arviz-devs/preliz/issues/621#issuecomment-7785672372) asking `@aloctavodia` whether he prefers this reparameterized API (and how `tau`-initialized distributions should be exposed) or raw matrix sliders with PD validation, so PR [#742](https://github.com/arviz-devs/preliz/pull/742) was opened as a `[WIP]` Draft.
+An open design question was posted on [#621](https://github.com/arviz-devs/preliz/issues/621#issuecomment-7785672372) asking `@aloctavodia` whether he prefers this reparameterized API (and how `tau`-initialized distributions should be exposed) or raw matrix sliders with PD validation. PR [#742](https://github.com/arviz-devs/preliz/pull/742) was opened as a `[WIP]` Draft and closed on Dec 26, 2026 without merging.
 
 ---
 

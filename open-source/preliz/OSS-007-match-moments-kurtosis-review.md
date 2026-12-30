@@ -5,7 +5,7 @@
 - **Category:** Open Source (Code Review & Statistical Theory)
 - **Repository:** [`arviz-devs/preliz`](https://github.com/arviz-devs/preliz)
 - **Issue / PR:** [#746](https://github.com/arviz-devs/preliz/issues/746) · Review on PR [#747](https://github.com/arviz-devs/preliz/pull/747)
-- **Status:** Reviewed 💬 (`COMMENTED` with local reproduction & edge-case catch)
+- **Status:** Reviewed 💬 (PR [#747](https://github.com/arviz-devs/preliz/pull/747) merged Dec 26, 2026)
 
 ---
 
@@ -78,3 +78,5 @@ Checked out `review-pr-747` (`commit 58760c8`) locally and verified:
    # RuntimeWarning: invalid value encountered in divide (matching.py:105)
    ```
    Posted constructive review feedback on [PR #747](https://github.com/arviz-devs/preliz/pull/747) recommending computing standardized values only when `"s"` or `"k"` is in `moments` (or computing requested moments lazily in a loop like `Distribution.moments`).
+
+**Outcome (Dec 26, 2026):** `@M-Colley` pushed commit [`dc3da1b`](https://github.com/arviz-devs/preliz/commit/dc3da1ba67159b56f472cdd5661ae724fe45bd2e) (*"Compute only the requested moments in match_moments"*) addressing this zero-variance `RuntimeWarning` catch, and `#747` was merged the same day.

@@ -33,10 +33,15 @@ A log of my contributions to upstream open-source software libraries.
 
 - **[OSS-006: PreliZ — Add Covariance and Precision Sliders to `MvNormal.plot_interactive`](./preliz/OSS-006-mvnormal-interactive-sliders.md)**
   - **Issue:** [arviz-devs/preliz#621](https://github.com/arviz-devs/preliz/issues/621) | **PR:** [#742](https://github.com/arviz-devs/preliz/pull/742)
-  - **Status:** Draft PR 🛠️ (Prototype awaiting API confirmation on #621)
+  - **Status:** Closed (Unmerged Draft WIP; closed Dec 26, 2026)
   - **Summary:** Added positive-definite covariance/precision slider controls (marginal $\sigma$ + bounded $\rho$ in 2D; lower-triangular Cholesky factors for $k > 2$) while preserving the initial `cov` vs `tau` parameterization.
 
 - **[OSS-007: PreliZ — Moments, Excess Kurtosis & PR #747 Review](./preliz/OSS-007-match-moments-kurtosis-review.md)**
   - **Issue:** [arviz-devs/preliz#746](https://github.com/arviz-devs/preliz/issues/746) | **Review:** [PR #747](https://github.com/arviz-devs/preliz/pull/747)
-  - **Status:** Reviewed 💬 (Verified kurtosis/ordering fix; flagged eager `z_vals` `std == 0` division warning)
+  - **Status:** Reviewed 💬 (PR #747 merged Dec 26, 2026 after incorporating the zero-variance `z_vals` fix)
   - **Summary:** Documented central/standardized moments ($\beta_2$ vs. Fisher excess kurtosis $\gamma_2 = \mathbb{E}[Z^4] - 3$) and verified PR #747 locally, catching an unconditional `(from_dist - mean) / std` warning for zero-variance inputs when only `"m"` is requested.
+
+- **[OSS-008: Matplotlib — Fix `OverflowError` When Autoscaling Logit Axes Near `1`](./matplotlib/OSS-008-logit-autoscale-overflow.md)**
+  - **Issue:** [matplotlib/matplotlib#32874](https://github.com/matplotlib/matplotlib/issues/32874) | **PR:** [#32900](https://github.com/matplotlib/matplotlib/pull/32900)
+  - **Status:** In Review 🚀
+  - **Summary:** Prevented `1 - minpos` float64 absorption into `1.0` when `minpos <= 2**-54` via `np.nextafter(1.0, 0.0)` clamping and overrode `LogitLocator.view_limits(dmin, dmax)` to clamp autoscale margins inside `(0, 1)`.
