@@ -6,6 +6,11 @@ Architectural summaries, implementation details, and retrospectives for primary 
 
 ### Index
 
+- **[Enterprise Assistant — Grounded Policy Q&A (RAG)](./enterprise-assistant.md)**
+  - **Focus:** Hybrid retrieval (BM25 + dense RRF), citation verification, abstention, offline eval.
+  - **Stack:** Python, `rank-bm25`, `sentence-transformers`, NumPy, Groq API, Streamlit, pytest.
+  - **Summary:** Minimal, framework-free RAG over the 62-page IITM BS Student Handbook with verified `[p. X]` citations, raw cosine abstention (`5/5` unanswerable on `n=16`), and retrieval benchmarking.
+
 - **[ProofGraph — AI Citation & Source Attribution Auditor](./proofgraph.md)**
   - **Focus:** LLM hallucination auditing, entity resolution, web extraction.
   - **Stack:** Python, Playwright/Chromium, NetworkX.

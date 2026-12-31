@@ -39,6 +39,7 @@ Technical summaries, architecture notes, and retrospectives for primary projects
 
 | Project | Focus | Implementation Highlights | Notes |
 | :--- | :--- | :--- | :---: |
+| **[Enterprise Assistant](https://github.com/gr-0x076/enterprise-assistant)** | Grounded Policy Q&A (RAG) | Hybrid BM25 + `all-MiniLM-L6-v2` RRF, `[p. X]` citation check, cosine abstention (`5/5`), offline eval (`8` tests) | [Notes](./projects/enterprise-assistant.md) |
 | **[ProofGraph](https://github.com/gr-0x076/proofgraph)** | AI Attribution & Auditing | Headless browser extraction, entity ambiguity gate, discrete evidence tiers | [Notes](./projects/proofgraph.md) |
 | **[IncidentLens](https://github.com/gr-0x076/incidentlens)** | SRE Memory Agent | Agent memory integration (Hindsight), Groq inference, structured FastAPI backend | [Notes](./projects/incidentlens.md) |
 | **[Pulse Incident Engine](https://github.com/gr-0x076/pulse-incident-engine)** | Real-Time Systems | Finite state machine lifecycle, SHA-256 alert deduplication, WebSockets | [Notes](./projects/pulse-incident-engine.md) |
