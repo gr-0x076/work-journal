@@ -39,12 +39,12 @@ Technical summaries, architecture notes, and retrospectives for primary projects
 
 | Project | Focus | Implementation Highlights | Notes |
 | :--- | :--- | :--- | :---: |
+| **[ContextMesh](https://github.com/gr-0x076/multimodal_rag)** | Multimodal RAG | Hybrid BM25 + MiniLM RRF, SigLIP (`0.50→1.00` visual R@5, fixture), `0.950` R@5 (29-node dev set), `10/10` live Layer-2 abstention, claim verifier (`66`-case author-curated eval), `50` test functions | [Notes](./projects/contextmesh.md) |
 | **[Examination Management Portal](./projects/exam-management-portal.md)** | Backend / Full-Stack | Solo 4,945-LOC Flask + SQLAlchemy app: 43 routes, 10 ORM models, 3-role RBAC, OpenAPI 3.0.3 *(source private until term ends)* | [Notes](./projects/exam-management-portal.md) |
-| **[ContextMesh](https://github.com/gr-0x076/multimodal_rag)** | Multimodal RAG (V1) | Hybrid BM25 + MiniLM RRF, optional SigLIP (`0.50→1.00` visual R@5, starter fixture), two-layer abstention, `19` tests | [Notes](./projects/contextmesh.md) |
-| **[Enterprise Assistant](https://github.com/gr-0x076/enterprise-assistant)** | Grounded Policy Q&A (RAG) | Hybrid BM25 + `all-MiniLM-L6-v2` RRF, `[p. X]` citation check, cosine abstention (`5/5`), offline eval (`8` tests) | [Notes](./projects/enterprise-assistant.md) |
-| **[ProofGraph](https://github.com/gr-0x076/proofgraph)** | AI Attribution & Auditing | Headless browser extraction, entity ambiguity gate, discrete evidence tiers | [Notes](./projects/proofgraph.md) |
-| **[IncidentLens](https://github.com/gr-0x076/incidentlens)** | SRE Memory Agent | Agent memory integration (Hindsight), Groq inference, structured FastAPI backend | [Notes](./projects/incidentlens.md) |
-| **[Pulse Incident Engine](https://github.com/gr-0x076/pulse-incident-engine)** | Real-Time Systems | Finite state machine lifecycle, SHA-256 alert deduplication, WebSockets | [Notes](./projects/pulse-incident-engine.md) |
+| **[Pulse Incident Engine](https://github.com/gr-0x076/pulse-incident-engine)** | Real-Time Systems | 7-state guarded finite state machine, SHA-256 alert deduplication, Socket.IO, 4-tier RBAC | [Notes](./projects/pulse-incident-engine.md) |
+| **[Enterprise Assistant](https://github.com/gr-0x076/enterprise-assistant)** | Grounded Policy Q&A *(baseline)* | Single-PDF BM25 + `all-MiniLM-L6-v2` RRF over 62-page handbook, `[p. X]` citation check, `5/5` abstention (`0.40` cutoff, `n=16`, `8` tests) | [Notes](./projects/enterprise-assistant.md) |
+| **[ProofGraph](https://github.com/gr-0x076/proofgraph)** | Hackathon Prototype | Headless browser extraction, entity ambiguity gate, discrete evidence tiers | [Notes](./projects/proofgraph.md) |
+| **[IncidentLens](https://github.com/gr-0x076/incidentlens)** | Hackathon Prototype | Agent memory integration (Hindsight), Groq inference, structured FastAPI backend | [Notes](./projects/incidentlens.md) |
 
 ---
 
