@@ -39,6 +39,7 @@ Technical summaries, architecture notes, and retrospectives for primary projects
 
 | Project | Focus | Implementation Highlights | Notes |
 | :--- | :--- | :--- | :---: |
+| **[Examination Management Portal](./projects/exam-management-portal.md)** | Backend / Full-Stack | Solo 4,945-LOC Flask + SQLAlchemy app: 43 routes, 10 ORM models, 3-role RBAC, OpenAPI 3.0.3 *(source private until term ends)* | [Notes](./projects/exam-management-portal.md) |
 | **[ContextMesh](https://github.com/gr-0x076/multimodal_rag)** | Multimodal RAG (V1) | Hybrid BM25 + MiniLM RRF, optional SigLIP (`0.50→1.00` visual R@5, starter fixture), two-layer abstention, `19` tests | [Notes](./projects/contextmesh.md) |
 | **[Enterprise Assistant](https://github.com/gr-0x076/enterprise-assistant)** | Grounded Policy Q&A (RAG) | Hybrid BM25 + `all-MiniLM-L6-v2` RRF, `[p. X]` citation check, cosine abstention (`5/5`), offline eval (`8` tests) | [Notes](./projects/enterprise-assistant.md) |
 | **[ProofGraph](https://github.com/gr-0x076/proofgraph)** | AI Attribution & Auditing | Headless browser extraction, entity ambiguity gate, discrete evidence tiers | [Notes](./projects/proofgraph.md) |
