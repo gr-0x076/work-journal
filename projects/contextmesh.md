@@ -1,8 +1,8 @@
-# Project: ContextMesh — Multimodal RAG (V1 Baseline)
+# Project: ContextMesh — Multimodal RAG
 
 - **Repository:** [`gr-0x076/multimodal_rag`](https://github.com/gr-0x076/multimodal_rag)
-- **Technologies:** Python, `faster-whisper`, OpenCV, Tesseract OCR, PyMuPDF, `rank-bm25`, `sentence-transformers` (`all-MiniLM-L6-v2`), `google/siglip-base-patch16-224` (optional), Groq API (`openai/gpt-oss-120b`), Streamlit, pytest
-- **Status:** V1 Complete on 9-node starter fixture (next step: evaluate on a real 15–30 min talk + slide PDF)
+- **Technologies:** Python, `faster-whisper`, OpenCV, Tesseract OCR, PyMuPDF, `rank-bm25`, `sentence-transformers` (`all-MiniLM-L6-v2`), `google/siglip-base-patch16-224` (optional), Groq API (`openai/gpt-oss-20b` / `qwen/qwen3.8-27b`), Streamlit, pytest
+- **Status:** Complete on 9-node starter fixture + 29-node combined dev set (`reel.mp4`), 28 commits, **50 test functions** across 6 test files (next: 20–30 min real talk + slide deck benchmark & independent human annotations)
 
 ---
 
@@ -10,40 +10,55 @@
 
 Technical reviews and lectures spread answers across spoken audio, video frames/slides, PDFs, and standalone diagrams. Text-only RAG flattens them into disconnected strings, losing timestamps (`MM:SS`), page numbers, visual context, and cross-modal links.
 
-ContextMesh unifies PDFs, images, timestamped speech windows, and scene-change keyframes into one `Evidence` schema (`data/processed/evidence.json`), runs hybrid retrieval + optional SigLIP vision-first scoring, enforces two-layer abstention, and verifies inline citations before returning answers.
+ContextMesh unifies PDFs, images, timestamped speech windows, and scene-change keyframes into one `Evidence` graph (`data/processed/evidence.json`), retrieves across modalities with hybrid BM25 + dense RRF and optional SigLIP scoring, verifies **atomic claims + relationship dependencies + inline citations**, and refuses to guess when evidence is weak.
 
 ---
 
-## 2. Key Engineering Upgrades (Hackathon Prototype → V1)
+## 2. Key Engineering Upgrades (Prototype → Jan 1, 2027)
 
-- **Fixed silent OCR loss on video frames:** `build_video_evidence()` writes OCR text directly into searchable `content` while preserving `timestamp`, `timestamp_s`, and `frame_path` metadata.
-- **Scene-change keyframe deduplication:** Pairs HSV histogram Bhattacharyya distance (`diff_threshold=0.85`) with downsampled grayscale changed-pixel ratio (`pixel_diff_threshold=0.01`, `min_interval_s=3.0`). On white-background text slides, changed-pixel ratio separated within-slide noise (`~0.0001`) from slide transitions (`~0.018–0.022`).
-- **Sliding audio windows (`faster-whisper`):** 40s windows with 5s overlap and `vad_filter=True` to avoid boundary cuts and silence hallucinations.
-- **3-tier generic cross-modal edges:** Replaced the hardcoded 19-word keyword list with temporal overlap (`±6s`, scoped to matching `source` files), surface-cue entity overlap, and dense cosine similarity (`>= 0.55`).
-- **Honest LLM layer & single prompt source:** Removed canned mock responses from `llm/groq_client.py`; `retrieval/grounding.py` is the single source of truth for `SYSTEM_PROMPT`, `REFUSAL_PHRASE`, and `UNVERIFIED_PHRASE`, paired with `retrieval/verify.py` (`[file p. X]`, `[file MM:SS]`, `[file]`).
-- **Two-layer abstention:** Layer 1 gates off-topic queries via raw BM25/dense/visual thresholds (`min_dense=0.25`, `min_bm25=0.1` w/ `dense>=0.12`, `min_visual=0.15`); Layer 2 handles in-domain unanswerable queries via LLM refusal.
+- **Fixed silent OCR loss on video frames:** `build_video_evidence()` writes OCR text directly into searchable `content` with explicit `start_s`/`end_s` and `frame_path` metadata.
+- **Scene-change keyframe deduplication:** Pairs HSV histogram Bhattacharyya distance (`diff_threshold=0.85`) with downsampled grayscale changed-pixel ratio (`pixel_diff_threshold=0.01`, `min_interval_s=3.0`).
+- **Sliding audio windows (`faster-whisper`):** 40s windows with 5s overlap, `vad_filter=True`, CUDA w/ CPU `int8` fallback, and `ffmpeg` decode fallback.
+- **Structured `RelationshipStatus` graph edges:** Replaces unverified proximity linking with `verified` / `possible` / `rejected` edge records, indexed temporal (`bisect`) & inverted-entity linking, and query-supported 1-hop expansion (skipping `rejected` edges).
+- **Fail-closed atomic claim & relationship verifier (`retrieval/claim_verifier.py`):** Validates evidence IDs, enforces backend relationship checks (minimal connected dependency graphs + `rejected`-pair guard) even if the LLM judge misclassifies an edge, caches semantic calls, reconstructs partial answers, and runs inline citation verification (`retrieval/verify.py`).
+- **Two-layer abstention:** Layer 1 gates off-topic queries via raw BM25/dense/visual thresholds; Layer 2 handles in-domain unanswerable queries with exact `REFUSAL_PHRASE`. No canned mock fallbacks in `llm/groq_client.py`.
 
 ---
 
-## 3. Verified Starter-Fixture Ablation (`eval/results_visual.json`)
+## 3. Verified Evaluations
 
-Measured offline on the **9-node starter fixture** (`architecture.pdf`, `diagram.png`, `meeting_transcript.json`, synthetic 15s `meeting.mp4`):
+### A. 9-Node Starter Fixture (`eval/results_visual.json`)
 
-| Config | `audio_only` | `pdf_only` | `visual_diagram` | `cross_modal` | OVERALL R@5 | MRR@5 | Offline `abstention_rate` |
+| Config | `audio_only` | `pdf_only` | `visual_diagram` | `cross_modal` | OVERALL R@5 | MRR@5 | Layer-1 Unanswerable Recall |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | `transcript_only` | 1.000 | 0.000 | 0.000 | 0.417 | 0.354 | 0.438 | 0.600 (3/5) |
 | `hybrid_flat` | 1.000 | 1.000 | 0.500 | 1.000 | 0.875 | 0.875 | 0.600 (3/5) |
 | `hybrid_graph` | 1.000 | 1.000 | 0.500 | 1.000 | 0.875 | 0.875 | 0.600 (3/5) |
 | `hybrid_graph_visual` (SigLIP) | 1.000 | 1.000 | 1.000 | 1.000 | 1.000 | 0.900 | 0.600 (3/5) |
 
-- **Key debug finding:** Tesseract OCR mangled low-DPI `diagram.png` text into `#pplication / RedisCache / Dotatase`, dropping text-only hybrid `visual_diagram` recall to `0.500`. Adding lazy-loaded **SigLIP** recovered `diagram_image` directly from pixels (`0.500 → 1.000`, `MRR@5: 0.875 → 0.900`).
-- **Why offline abstention is `3/5`:** Layer 1 catches off-topic queries (`capital of France`, `Kubernetes Helm`, `TLS gRPC`), while in-domain unanswerable queries (`AWS RDS pricing`, `ML algorithm to train Redis` with dense cosine up to `0.621`) intentionally pass to Layer 2 LLM refusal.
-- **Tests:** `19 passed` (`pytest tests/ -q`), plus cross-source temporal edge isolation check (`talk1.mp4` no longer links to `talk2.mp4`).
+### B. 29-Node Combined Dev Set (`eval/eval_set_real.json`, adds 52.8s `reel.mp4`, 30 questions)
+
+| Config | `audio_only` (n=4) | `video_only` (n=5) | `pdf_only` (n=2) | `visual_diagram` (n=3) | `cross_modal` (n=6) | OVERALL R@5 (n=20) | MRR@5 | `all_modalities_recall` (n=6) | `answer_precision` (n=25) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `transcript_only` | 1.000 | 0.000 | 0.000 | 0.000 | 0.472 | 0.342 | 0.475 | 0.000 | 0.400 |
+| `hybrid_flat` | 1.000 | 1.000 | 1.000 | 0.667 | 1.000 | **0.950** | **0.900** | **1.000** | 0.760 |
+| `hybrid_graph` | 1.000 | 1.000 | 1.000 | 0.667 | 0.917 | 0.925 | 0.875 | 0.833 | 0.760 |
+| `hybrid_graph_visual` (SigLIP) | 1.000 | 1.000 | 1.000 | **1.000** | 0.833 | **0.950** | 0.885 | 0.667 | **0.800** |
+
+Layer-1 abstention (all configs): `unanswerable_recall = 0.500 (5/10)`, `false_abstention_rate = 0.000 (0/20)`.
+
+### C. Claim-Verifier Eval (`eval/claim_eval.json`, 66 author-curated cases) & Live Layer-2 Abstention
+
+- **Claim verifier (`openai/gpt-oss-20b`, `eval/claim_results_groq.json`):** `reference_validation_accuracy: 1.000`, `relationship_verification_accuracy: 1.000`, `claim_support_precision: 1.000`, `claim_support_recall: 1.000`, `false_supported_rate: 0.000`, `exact_status_accuracy: 1.000` on the 3-way verdict (`supported` / `uncertain` / `unsupported`; note 1 semantic sub-status mismatch `insuff_11`: `insufficient` → `contradicted`, still `unsupported`). On a partial `openai/gpt-oss-120b` run (44/66 before daily quota), the deterministic backend relationship guard caught `cross_modal_04` even after the LLM falsely returned `entailed`.
+- **Live Layer-2 abstention (`qwen/qwen3.8-27b`, `eval/abstention_layer2_results.json`):** **`10/10` combined unanswerable recall** (Layer 1 caught 5/5 off-topic; Layer 2 refused 5/5 in-domain), **`0/4` false abstentions**.
+- **Atomic claim decomposition (8 cases):** `parse_success_rate: 0.875 (7/8)`, `fact_group_recall: 0.952 (20/21)`, `fabricated_id_count: 0`, `forbidden_unsupported_leak_count: 0`.
+- **Tests:** `50` test functions across 6 files in `tests/` (`test_claim_verifier.py`, `test_relationship_safety.py`, `test_pipeline_upgrades.py`, `test_end_to_end.py`, `test_retrieval_grounding.py`, `test_evaluation_contract.py`).
 
 ---
 
 ## 4. Honest Limitations & Next Steps
 
-- **Starter-fixture scope (`9` nodes):** With `top_k=5` over `9` nodes, `hybrid_flat` already retrieves every matching text node (`hybrid_flat == hybrid_graph`). Next step is running the exact same harness on a **real 15–30 min talk `.mp4` + slide PDF** with 20–30 hand-labeled queries to measure graph-expansion lift fairly.
-- **Score-scale fusion in `search.py`:** Visual swap-in currently compares raw SigLIP sigmoid probability against MiniLM cosine; switching to rank-based fusion (3rd RRF list) or a dedicated visual slot will calibrate better at scale.
-- **Title-case header noise:** Surface-cue `extract_entities()` still picks up generic slide header words (`Layer`, `Analysis`, `Strategy`) worth auditing on larger decks.
+1. **Graph expansion does not yet beat `hybrid_flat` on the 29-node dev set:** generic `possible` entity edges (e.g., sharing `"english"`) pulled nearby frames ahead of direct cross-modal hits (`cross_modal` R@5 `1.000 → 0.917`).
+2. **SigLIP visual swap-in trades cross-modal coverage for diagram recall:** `visual_diagram` jumped `0.667 → 1.000`, while `all_modalities_recall` dropped `0.833 → 0.667` when replacing a tail text slot. Rank-based fusion (3rd RRF list) or a dedicated visual slot is the planned fix.
+3. **Author-curated benchmark scope:** `claim_eval.json` (66 cases) and `eval_set_real.json` (30 questions) are author-curated — not yet an independent multi-annotator study over 20–30 min technical talks.
+4. **Partial-refusal prompt tuning:** Mixed answerable + unanswerable prompts (`decomp_unanswerable_mix`) returned a full refusal instead of emitting the supported half.
